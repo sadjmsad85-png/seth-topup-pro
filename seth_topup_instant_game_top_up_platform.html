@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SETH TOPUP — Instant Game Top-Up & Digital Vouchers</title>
+  <!-- Google Fonts: Inter & Rajdhani for Esports Accents -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Rajdhani', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#060913',
+              900: '#0B1021',
+              800: '#131B36',
+              700: '#1D284D',
+            },
+            neon: {
+              cyan: '#00F0FF',
+              purple: '#9D4EDD',
+              pink: '#FF2A85',
+            }
+          },
+          boxShadow: {
+            'neon-cyan': '0 0 20px rgba(0, 240, 255, 0.35)',
+            'neon-purple': '0 0 25px rgba(157, 78, 221, 0.35)',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-navy-950 text-slate-100 font-sans antialiased selection:bg-neon-cyan selection:text-navy-950 overflow-x-hidden">
+
+  <!-- Toast Notification Container (Replaces alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- Header / Navigation -->
+  <header class="sticky top-0 z-40 bg-navy-950/85 backdrop-blur-xl border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20 gap-4">
+        
+        <!-- Brand Logo -->
+        <a href="#" onclick="resetToHome(event)" class="flex items-center gap-3 group shrink-0">
+          <div class="w-11 h-11 md:w-12 md:h-12 rounded-xl bg-gradient-to-br from-neon-cyan via-amber-400 to-neon-purple p-0.5 shadow-neon-cyan transition-transform duration-300 group-hover:scale-105 overflow-hidden">
+            <img
+              src="image_d428e7.jpg"
+              onerror="this.onerror=null; this.src='https://placehold.co/96x96/0B1021/00F0FF?text=SETH';"
+              alt="SETH TOPUP Logo"
+              class="w-full h-full object-cover rounded-[10px]"
+            />
+          </div>
+          <div class="flex flex-col">
+            <span class="font-display font-bold text-xl md:text-2xl tracking-wider text-white leading-none">
+              SETH <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-neon-cyan to-neon-purple">TOPUP</span>
+            </span>
+            <span class="text-[10px] font-medium tracking-widest text-slate-400 uppercase mt-0.5">Top Up Game • Fast &amp; Safe</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+          <a href="#games-section" onclick="resetToHome()" class="hover:text-neon-cyan transition-colors flex items-center gap-1.5">
+            <i class="fa-solid fa-gamepad text-xs text-neon-cyan"></i> Games
+          </a>
+          <a href="#promotions-section" class="hover:text-neon-cyan transition-colors flex items-center gap-1.5">
+            <i class="fa-solid fa-fire text-xs text-orange-400"></i> Promotions
+          </a>
+          <button onclick="openOrderHistoryModal()" class="hover:text-neon-cyan transition-colors flex items-center gap-1.5 relative">
+            <i class="fa-solid fa-receipt text-xs text-neon-purple"></i> Check Order
+            <span id="nav-order-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] font-bold bg-neon-cyan text-navy-950 rounded-full">0</span>
+          </button>
+          <a href="#support-footer" class="hover:text-neon-cyan transition-colors flex items-center gap-1.5">
+            <i class="fa-solid fa-headset text-xs text-emerald-400"></i> Support
+          </a>
+        </nav>
+
+        <!-- Search Bar & Mobile Actions -->
+        <div class="flex items-center gap-2.5 flex-1 md:flex-initial justify-end max-w-xs">
+          <div class="relative w-full">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input 
+              type="text" 
+              id="game-search-input" 
+              oninput="filterGames(this.value)"
+              placeholder="Search games..." 
+              class="w-full bg-navy-900/90 border border-slate-700/80 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-white placeholder-slate-400 outline-none transition-all"
+            />
+          </div>
+          <!-- Mobile Order History Button -->
+          <button onclick="openOrderHistoryModal()" aria-label="Check Orders" class="md:hidden relative p-2.5 rounded-xl bg-navy-800 border border-slate-700 text-slate-200 hover:border-neon-cyan shrink-0">
+            <i class="fa-solid fa-receipt text-sm"></i>
+            <span id="mobile-order-badge" class="hidden absolute -top-1.5 -right-1.5 w-4 h-4 text-[10px] font-bold bg-neon-cyan text-navy-950 rounded-full flex items-center justify-center">0</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="min-h-screen">
+
+    <!-- Hero Banner -->
+    <section id="hero-section" class="relative overflow-hidden border-b border-slate-800/70 bg-gradient-to-b from-navy-900 via-navy-950 to-navy-950">
+      <!-- Ambient Neon Glow Orbs -->
+      <div class="absolute -top-24 -left-24 w-80 h-80 bg-neon-cyan/15 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute top-12 right-0 w-96 h-96 bg-neon-purple/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          
+          <!-- Left Copy -->
+          <div class="lg:col-span-7 text-center lg:text-left space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-navy-800/90 border border-neon-cyan/30 text-neon-cyan text-xs font-semibold tracking-wide">
+              <span class="w-2 h-2 rounded-full bg-neon-cyan animate-ping"></span>
+              OFFICIAL DIRECT TOP-UP PARTNER • KHQR & GLOBAL
+            </div>
+
+            <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-6xl tracking-tight text-white leading-[1.1]">
+              Instant Game Top-Up & <span class="text-transparent bg-clip-text bg-gradient-to-r from-neon-cyan via-sky-400 to-neon-purple">Digital Vouchers</span>
+            </h1>
+
+            <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+              Fast, secure, and 24/7 automated delivery for your favorite games. Pay effortlessly with ABA KHQR, Wing, Bakong, or Visa/Mastercard in seconds.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+              <a href="#games-section" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-neon-cyan to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-navy-950 font-bold text-sm sm:text-base shadow-neon-cyan transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-bolt"></i> Top Up Now
+              </a>
+              <button onclick="openOrderHistoryModal()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-navy-800/80 hover:bg-navy-700 border border-slate-700 text-white font-semibold text-sm sm:text-base transition-all flex items-center justify-center gap-2">
+                <i class="fa-solid fa-clock-rotate-left text-neon-purple"></i> Track My Order
+              </button>
+            </div>
+
+            <!-- Mini Trust Stats -->
+            <div class="grid grid-cols-3 gap-4 pt-4 border-t border-slate-800/80 max-w-lg mx-auto lg:mx-0">
+              <div>
+                <div class="font-display font-bold text-xl sm:text-2xl text-white">~3 Sec</div>
+                <div class="text-xs text-slate-400">Avg. Delivery</div>
+              </div>
+              <div>
+                <div class="font-display font-bold text-xl sm:text-2xl text-neon-cyan">100%</div>
+                <div class="text-xs text-slate-400">Official Direct</div>
+              </div>
+              <div>
+                <div class="font-display font-bold text-xl sm:text-2xl text-neon-purple">24/7</div>
+                <div class="text-xs text-slate-400">Live Support</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Feature Card / Promo Highlight -->
+          <div class="lg:col-span-5" id="promotions-section">
+            <div class="relative rounded-2xl bg-gradient-to-br from-navy-800 via-navy-900 to-navy-950 border border-slate-700/80 p-5 sm:p-6 shadow-2xl">
+              <!-- Official SETH TOPUP Banner Emblem -->
+              <div class="relative rounded-xl overflow-hidden border border-neon-cyan/40 shadow-neon-cyan mb-5 group">
+                <img
+                  src="image_d428e7.jpg"
+                  onerror="this.onerror=null; this.src='https://placehold.co/600x600/0B1021/00F0FF?text=SETH+TOPUP';"
+                  alt="SETH TOPUP Official Banner"
+                  class="w-full h-52 sm:h-60 object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/20 to-transparent"></div>
+                <div class="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between">
+                  <span class="px-2.5 py-1 rounded-lg bg-navy-950/85 backdrop-blur-md border border-amber-400/40 text-amber-300 text-[11px] font-bold uppercase tracking-wider">
+                    <i class="fa-solid fa-crown mr-1"></i> Official Partner
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg bg-neon-cyan/20 backdrop-blur-md border border-neon-cyan/40 text-neon-cyan text-[11px] font-bold">
+                    Best Price
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between mb-3.5">
+                <span class="px-3 py-1 rounded-lg bg-neon-purple/20 border border-neon-purple/40 text-neon-purple text-xs font-bold uppercase tracking-wider">
+                  <i class="fa-solid fa-sparkles mr-1"></i> Hot Deals
+                </span>
+                <span class="text-xs text-slate-400 font-medium">Bonus Diamonds Active</span>
+              </div>
+
+              <div class="space-y-3">
+                <div onclick="selectGameById('mlbb')" class="cursor-pointer group p-3.5 rounded-xl bg-navy-950/80 border border-slate-800 hover:border-neon-cyan/60 transition-all flex items-center justify-between">
+                  <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white text-lg shadow-lg">
+                      <i class="fa-solid fa-gem"></i>
+                    </div>
+                    <div>
+                      <h3 class="font-bold text-white text-sm group-hover:text-neon-cyan transition-colors">MLBB Weekly Diamond Pass</h3>
+                      <p class="text-xs text-slate-400">220 Diamonds + Starlight Points</p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="block font-display font-bold text-lg text-neon-cyan">$1.49</span>
+                    <span class="text-[11px] line-through text-slate-500">$2.99</span>
+                  </div>
+                </div>
+
+                <div onclick="selectGameById('pubg')" class="cursor-pointer group p-3.5 rounded-xl bg-navy-950/80 border border-slate-800 hover:border-neon-purple/60 transition-all flex items-center justify-between">
+                  <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white text-lg shadow-lg">
+                      <i class="fa-solid fa-parachute-box"></i>
+                    </div>
+                    <div>
+                      <h3 class="font-bold text-white text-sm group-hover:text-neon-purple transition-colors">PUBG Mobile 660 UC</h3>
+                      <p class="text-xs text-slate-400">Instant Global / SEA Direct</p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="block font-display font-bold text-lg text-neon-purple">$9.99</span>
+                    <span class="text-[11px] text-emerald-400 font-medium">+60 Bonus UC</span>
+                  </div>
+                </div>
+
+                <div onclick="selectGameById('freefire')" class="cursor-pointer group p-3.5 rounded-xl bg-navy-950/80 border border-slate-800 hover:border-pink-500/60 transition-all flex items-center justify-between">
+                  <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-rose-600 to-pink-700 flex items-center justify-center text-white text-lg shadow-lg">
+                      <i class="fa-solid fa-fire-flame-curved"></i>
+                    </div>
+                    <div>
+                      <h3 class="font-bold text-white text-sm group-hover:text-pink-400 transition-colors">Free Fire 1080 Diamonds</h3>
+                      <p class="text-xs text-slate-400">UID Top-Up • No Login Needed</p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="block font-display font-bold text-lg text-pink-400">$9.99</span>
+                    <span class="text-[11px] text-emerald-400 font-medium">+108 Bonus</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Popular Games Grid Section -->
+    <section id="games-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <div class="flex items-center gap-2 text-neon-cyan text-xs font-bold uppercase tracking-widest mb-1">
+            <i class="fa-solid fa-layer-group"></i> Select Your Game
+          </div>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-white">Popular Games & Vouchers</h2>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          <button onclick="setCategoryFilter('all', this)" class="cat-btn active px-4 py-2 rounded-xl text-xs font-semibold bg-neon-cyan text-navy-950 transition-all shrink-0">
+            All Games
+          </button>
+          <button onclick="setCategoryFilter('mobile', this)" class="cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-navy-800 text-slate-300 hover:bg-navy-700 border border-slate-700/70 transition-all shrink-0">
+            Mobile
+          </button>
+          <button onclick="setCategoryFilter('pc', this)" class="cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-navy-800 text-slate-300 hover:bg-navy-700 border border-slate-700/70 transition-all shrink-0">
+            PC & Cross-Platform
+          </button>
+        </div>
+      </div>
+
+      <!-- Games Grid -->
+      <div id="games-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="no-games-found" class="hidden text-center py-16 bg-navy-900/50 rounded-2xl border border-slate-800">
+        <i class="fa-solid fa-ghost text-4xl text-slate-600 mb-3"></i>
+        <h3 class="text-lg font-bold text-white">No games matched your search</h3>
+        <p class="text-sm text-slate-400 mt-1">Try searching for Mobile Legends, Free Fire, PUBG, or Valorant.</p>
+        <button onclick="clearSearch()" class="mt-4 px-5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-neon-cyan text-xs font-semibold border border-slate-700">
+          Reset Search
+        </button>
+      </div>
+    </section>
+
+    <!-- Dynamic Interactive Top-Up Checkout Section -->
+    <section id="topup-workspace" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 scroll-mt-24">
+      <!-- Top Back Bar & Selected Game Header -->
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-4 bg-navy-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6">
+        <div class="flex items-center gap-4">
+          <div id="selected-game-icon" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl text-white shadow-lg shrink-0">
+            <!-- Icon injected -->
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold">
+                <i class="fa-solid fa-bolt mr-1"></i> Instant Delivery
+              </span>
+              <span id="selected-game-publisher" class="text-xs text-slate-400">Official Direct</span>
+            </div>
+            <h2 id="selected-game-title" class="font-display font-bold text-2xl sm:text-3xl text-white mt-0.5">Game Name</h2>
+            <p id="selected-game-currency" class="text-xs sm:text-sm text-neon-cyan font-medium">Currency</p>
+          </div>
+        </div>
+
+        <button onclick="closeTopupWorkspace()" class="px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-700 text-slate-300 hover:text-white text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+          <i class="fa-solid fa-arrow-left"></i> Change Game
+        </button>
+      </div>
+
+      <!-- 2-Column Checkout Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        
+        <!-- Left Steps (Steps 1, 2, 3) -->
+        <div class="lg:col-span-8 space-y-6">
+          
+          <!-- STEP 1: Enter Player Details -->
+          <div class="bg-navy-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+            <div class="flex items-center gap-3 mb-5">
+              <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-neon-cyan to-blue-600 text-navy-950 font-display font-bold text-lg flex items-center justify-center shrink-0">1</span>
+              <div>
+                <h3 class="font-bold text-lg text-white">Enter Player Details</h3>
+                <p id="player-input-hint" class="text-xs text-slate-400">Enter your User ID accurately to ensure instant delivery.</p>
+              </div>
+            </div>
+
+            <div id="player-fields-container" class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+              <!-- Dynamic inputs injected here -->
+            </div>
+
+            <!-- Verify Button & Status Box -->
+            <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <button type="button" onclick="verifyPlayerId()" id="verify-btn" class="px-5 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-neon-cyan/50 text-neon-cyan font-semibold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 shrink-0">
+                <i class="fa-solid fa-user-check"></i> Verify Player ID
+              </button>
+
+              <div id="verified-player-banner" class="hidden flex-1 px-4 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm flex items-center justify-between">
+                <span class="flex items-center gap-2">
+                  <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                  <span>Nickname: <strong id="verified-nickname" class="text-white font-bold">Player</strong></span>
+                </span>
+                <span class="text-[11px] text-emerald-400 uppercase font-semibold">Verified</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 2: Select Top-Up Package -->
+          <div class="bg-navy-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+            <div class="flex items-center justify-between mb-5">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-neon-cyan to-blue-600 text-navy-950 font-display font-bold text-lg flex items-center justify-center shrink-0">2</span>
+                <div>
+                  <h3 class="font-bold text-lg text-white">Select Top-Up Package</h3>
+                  <p class="text-xs text-slate-400">Choose a bundle or membership pass</p>
+                </div>
+              </div>
+              <span class="text-xs text-neon-purple font-semibold hidden sm:inline"><i class="fa-solid fa-gift mr-1"></i> Bonus Included</span>
+            </div>
+
+            <div id="packages-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+              <!-- Packages injected dynamically -->
+            </div>
+          </div>
+
+          <!-- STEP 3: Select Payment Method -->
+          <div class="bg-navy-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+            <div class="flex items-center gap-3 mb-5">
+              <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-neon-cyan to-blue-600 text-navy-950 font-display font-bold text-lg flex items-center justify-center shrink-0">3</span>
+              <div>
+                <h3 class="font-bold text-lg text-white">Select Payment Method</h3>
+                <p class="text-xs text-slate-400">Instant QR & E-Wallet verification</p>
+              </div>
+            </div>
+
+            <div id="payment-methods-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <!-- Payment methods injected dynamically -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Step 4 Order Summary Sticky Card -->
+        <div class="lg:col-span-4 lg:sticky lg:top-24">
+          <div class="bg-gradient-to-b from-navy-800/95 to-navy-900 border border-slate-700/90 rounded-2xl p-5 sm:p-6 shadow-2xl">
+            <div class="flex items-center gap-3 pb-4 border-b border-slate-700/80">
+              <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-neon-purple to-pink-600 text-white font-display font-bold text-lg flex items-center justify-center shrink-0">4</span>
+              <h3 class="font-bold text-lg text-white">Order Summary</h3>
+            </div>
+
+            <div class="py-5 space-y-3.5 text-sm border-b border-slate-700/80">
+              <div class="flex justify-between items-center">
+                <span class="text-slate-400">Game</span>
+                <span id="summary-game" class="font-semibold text-white text-right">—</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-400">Player ID</span>
+                <span id="summary-player" class="font-mono text-xs text-slate-200 bg-navy-950 px-2.5 py-1 rounded-lg border border-slate-800">Not entered</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-400">Selected Item</span>
+                <span id="summary-package" class="font-semibold text-neon-cyan text-right">Select a package</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-400">Payment</span>
+                <span id="summary-payment" class="font-semibold text-slate-200">Select payment</span>
+              </div>
+            </div>
+
+            <!-- Optional Email for Receipt -->
+            <div class="py-4 border-b border-slate-700/80">
+              <label for="receipt-email" class="block text-xs font-medium text-slate-400 mb-1.5">Email for Receipt (Optional)</label>
+              <input type="email" id="receipt-email" placeholder="gamer@example.com" class="w-full bg-navy-950 border border-slate-700 focus:border-neon-cyan rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none" />
+            </div>
+
+            <!-- Total Price -->
+            <div class="py-5 flex items-center justify-between">
+              <span class="text-slate-300 font-medium">Total Amount</span>
+              <div class="text-right">
+                <span id="summary-total" class="font-display font-bold text-3xl text-neon-cyan">$0.00</span>
+                <span class="block text-[11px] text-slate-400">Includes all taxes & fees</span>
+              </div>
+            </div>
+
+            <!-- Buy Now Button -->
+            <button onclick="initiateCheckout()" class="w-full py-4 rounded-xl bg-gradient-to-r from-neon-cyan via-sky-400 to-neon-purple hover:opacity-95 text-navy-950 font-extrabold text-base shadow-neon-cyan transition-all transform active:scale-[0.99] flex items-center justify-center gap-2">
+              <i class="fa-solid fa-shield-halved"></i> Buy Now
+            </button>
+
+            <p class="text-[11px] text-center text-slate-400 mt-3.5 leading-relaxed">
+              By clicking Buy Now, you confirm the Player ID is accurate. Digital items are non-refundable once credited.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer id="support-footer" class="bg-navy-900 border-t border-slate-800/90 mt-12">
+    <!-- Trust Badges Strip -->
+    <div class="border-b border-slate-800/80 bg-navy-950/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="flex items-center gap-4 p-4 rounded-2xl bg-navy-900/80 border border-slate-800">
+            <div class="w-12 h-12 rounded-xl bg-neon-cyan/15 text-neon-cyan flex items-center justify-center text-xl shrink-0">
+              <i class="fa-solid fa-bolt"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-white text-sm">Instant Delivery</h4>
+              <p class="text-xs text-slate-400 mt-0.5">Automated top-up credited straight to your account within seconds.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4 p-4 rounded-2xl bg-navy-900/80 border border-slate-800">
+            <div class="w-12 h-12 rounded-xl bg-neon-purple/15 text-neon-purple flex items-center justify-center text-xl shrink-0">
+              <i class="fa-solid fa-headset"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-white text-sm">24/7 Live Support</h4>
+              <p class="text-xs text-slate-400 mt-0.5">Dedicated gamer support via Telegram, Messenger & Live Chat.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4 p-4 rounded-2xl bg-navy-900/80 border border-slate-800">
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xl shrink-0">
+              <i class="fa-solid fa-shield-check"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-white text-sm">Official & 100% Safe</h4>
+              <p class="text-xs text-slate-400 mt-0.5">Authorized distributor channels. Zero ban risk, no password needed.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Footer Info -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-cyan via-amber-400 to-neon-purple p-0.5 overflow-hidden shadow-neon-cyan">
+            <img
+              src="image_d428e7.jpg"
+              onerror="this.onerror=null; this.src='https://placehold.co/80x80/0B1021/00F0FF?text=SETH';"
+              alt="SETH TOPUP Logo"
+              class="w-full h-full object-cover rounded-[10px]"
+            />
+          </div>
+          <div class="flex flex-col">
+            <span class="font-display font-bold text-xl tracking-wider text-white leading-none">SETH <span class="text-neon-cyan">TOPUP</span></span>
+            <span class="text-[10px] text-slate-400 uppercase tracking-widest mt-0.5">Top Up Game • Fast &amp; Safe</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-slate-400">
+          <a href="#games-section" class="hover:text-neon-cyan transition-colors">All Games</a>
+          <button onclick="openOrderHistoryModal()" class="hover:text-neon-cyan transition-colors">Check Order</button>
+          <a href="#promotions-section" class="hover:text-neon-cyan transition-colors">Promotions</a>
+          <a href="javascript:void(0)" onclick="showToast('Support team is online 24/7 via Telegram @SethTopupSupport', 'info')" class="hover:text-neon-cyan transition-colors">Terms & Privacy</a>
+        </div>
+
+        <!-- Social & Support Links -->
+        <div class="flex items-center gap-3">
+          <button onclick="showToast('Opening Telegram Support (@SethTopup)...', 'info')" aria-label="Telegram" class="w-10 h-10 rounded-xl bg-navy-800 hover:bg-sky-500 hover:text-white text-slate-300 border border-slate-700 transition-all flex items-center justify-center">
+            <i class="fa-brands fa-telegram text-lg"></i>
+          </button>
+          <button onclick="showToast('Opening Facebook Page (SETH TOPUP)...', 'info')" aria-label="Facebook" class="w-10 h-10 rounded-xl bg-navy-800 hover:bg-blue-600 hover:text-white text-slate-300 border border-slate-700 transition-all flex items-center justify-center">
+            <i class="fa-brands fa-facebook-f text-base"></i>
+          </button>
+          <button onclick="showToast('Opening Discord Community...', 'info')" aria-label="Discord" class="w-10 h-10 rounded-xl bg-navy-800 hover:bg-indigo-600 hover:text-white text-slate-300 border border-slate-700 transition-all flex items-center justify-center">
+            <i class="fa-brands fa-discord text-base"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-8 pt-6 border-t border-slate-800/70 text-center text-xs text-slate-500">
+        &copy; 2026 SETH TOPUP. All rights reserved. All game titles, logos, and trademarks belong to their respective owners.
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: Payment QR & Checkout Confirmation Modal -->
+  <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-navy-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-navy-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative my-auto">
+      
+      <!-- Close Button -->
+      <button onclick="closeCheckoutModal()" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-navy-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <!-- State A: Simulated QR / Payment Gateway Screen -->
+      <div id="modal-payment-step">
+        <div class="text-center mb-5">
+          <span class="inline-block px-3 py-1 rounded-full bg-neon-cyan/15 text-neon-cyan text-xs font-bold mb-2">
+            AWAITING PAYMENT
+          </span>
+          <h3 class="font-display font-bold text-2xl text-white">Complete Your Payment</h3>
+          <p class="text-xs text-slate-400 mt-1">Order ID: <span id="modal-order-id" class="font-mono text-white font-semibold">#ST-000000</span></p>
+        </div>
+
+        <!-- Simulated KHQR / Payment Card -->
+        <div class="bg-white text-slate-900 rounded-2xl p-5 shadow-inner mx-auto max-w-[260px] text-center relative overflow-hidden">
+          <div class="bg-red-600 text-white text-xs font-extrabold tracking-widest py-1.5 -mx-5 -mt-5 mb-4">
+            KHQR • SETH TOPUP
+          </div>
+          <div class="text-left mb-3 border-b border-dashed border-slate-300 pb-2">
+            <div class="text-[11px] text-slate-500 font-semibold uppercase">SETH TOPUP MERCHANT</div>
+            <div id="modal-qr-amount" class="text-2xl font-extrabold text-slate-900">$0.00</div>
+          </div>
+          <!-- Stylized SVG QR Code -->
+          <div class="w-40 h-40 mx-auto bg-slate-100 rounded-xl p-2 border border-slate-200 flex items-center justify-center relative">
+            <svg viewBox="0 0 100 100" class="w-full h-full fill-slate-900">
+              <rect x="10" y="10" width="25" height="25" rx="3" fill="none" stroke="#0f172a" stroke-width="5"/>
+              <rect x="17" y="17" width="11" height="11"/>
+              <rect x="65" y="10" width="25" height="25" rx="3" fill="none" stroke="#0f172a" stroke-width="5"/>
+              <rect x="72" y="17" width="11" height="11"/>
+              <rect x="10" y="65" width="25" height="25" rx="3" fill="none" stroke="#0f172a" stroke-width="5"/>
+              <rect x="17" y="72" width="11" height="11"/>
+              <rect x="42" y="12" width="6" height="6"/><rect x="52" y="18" width="6" height="12"/>
+              <rect x="12" y="42" width="12" height="6"/><rect x="30" y="45" width="8" height="8"/>
+              <rect x="62" y="44" width="10" height="6"/><rect x="80" y="42" width="8" height="14"/>
+              <rect x="44" y="64" width="12" height="6"/><rect x="65" y="65" width="8" height="8"/>
+              <rect x="80" y="75" width="10" height="12"/><rect x="48" y="80" width="10" height="8"/>
+            </svg>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <span class="w-8 h-8 rounded-lg bg-navy-950 text-neon-cyan flex items-center justify-center text-xs shadow">
+                <i class="fa-solid fa-bolt"></i>
+              </span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-3 font-medium">
+            Pay via <span id="modal-payment-name" class="font-bold text-slate-800">ABA KHQR</span>
+          </p>
+        </div>
+
+        <div class="mt-6 space-y-3">
+          <button onclick="confirmSimulatedPayment()" id="confirm-pay-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-navy-950 font-extrabold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
+            <i class="fa-solid fa-check-circle"></i> Simulate Payment Completed
+          </button>
+          <p class="text-[11px] text-center text-slate-400">
+            <i class="fa-solid fa-lock text-emerald-400 mr-1"></i> Encrypted 256-bit automated checkout
+          </p>
+        </div>
+      </div>
+
+      <!-- State B: Top-Up Successful Receipt -->
+      <div id="modal-receipt-step" class="hidden">
+        <div class="text-center mb-5">
+          <div class="w-16 h-16 rounded-full bg-emerald-500/20 border-2 border-emerald-400 text-emerald-400 flex items-center justify-center text-3xl mx-auto mb-3 shadow-lg">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <h3 class="font-display font-bold text-2xl text-white">Top-Up Successful!</h3>
+          <p class="text-xs text-slate-400 mt-1">Your digital items have been credited to your account.</p>
+        </div>
+
+        <div class="bg-navy-950 border border-slate-800 rounded-2xl p-4 space-y-2.5 text-xs">
+          <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+            <span class="text-slate-400">Order ID</span>
+            <div class="flex items-center gap-2">
+              <span id="receipt-order-id" class="font-mono font-bold text-neon-cyan">#ST-849201</span>
+              <button onclick="copyReceiptOrderId()" title="Copy Order ID" class="text-slate-400 hover:text-white">
+                <i class="fa-regular fa-copy"></i>
+              </button>
+            </div>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Game</span>
+            <span id="receipt-game" class="font-semibold text-white">—</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Player ID</span>
+            <span id="receipt-player" class="font-mono text-slate-200">—</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Package</span>
+            <span id="receipt-package" class="font-semibold text-neon-purple">—</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Payment Method</span>
+            <span id="receipt-method" class="text-slate-200">—</span>
+          </div>
+          <div class="flex justify-between pt-2 border-t border-slate-800 text-sm">
+            <span class="text-slate-300 font-semibold">Total Paid</span>
+            <span id="receipt-total" class="font-display font-bold text-lg text-emerald-400">$0.00</span>
+          </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-2 gap-3">
+          <button onclick="openOrderHistoryModal(); closeCheckoutModal();" class="py-3 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-700 text-white font-semibold text-xs transition-all">
+            View Order History
+          </button>
+          <button onclick="closeCheckoutModal()" class="py-3 rounded-xl bg-neon-cyan text-navy-950 font-bold text-xs hover:bg-cyan-300 transition-all">
+            Done
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL 2: Check Order / Session Order History Modal -->
+  <div id="history-modal" class="hidden fixed inset-0 z-50 bg-navy-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-navy-900 border border-slate-700 rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl relative my-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-neon-purple/20 text-neon-purple flex items-center justify-center">
+            <i class="fa-solid fa-receipt text-lg"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-xl sm:text-2xl text-white">Check Order & History</h3>
+            <p class="text-xs text-slate-400">Track your SETH TOPUP transactions in this session</p>
+          </div>
+        </div>
+        <button onclick="closeOrderHistoryModal()" class="w-9 h-9 rounded-xl bg-navy-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Quick Order ID Search -->
+      <div class="mt-4 flex gap-2">
+        <input type="text" id="order-lookup-input" oninput="renderOrderHistory(this.value)" placeholder="Filter by Order ID (e.g., #ST-...) or Game..." class="flex-1 bg-navy-950 border border-slate-700 focus:border-neon-cyan rounded-xl px-4 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 outline-none" />
+      </div>
+
+      <!-- Orders List -->
+      <div id="order-history-list" class="mt-5 space-y-3 max-h-[380px] overflow-y-auto pr-1">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    // =========================================================================
+    // 1. GAME CATALOG & PACKAGES DATA
+    // =========================================================================
+    const GAMES_DATA = [
+      {
+        id: 'mlbb',
+        name: 'Mobile Legends: Bang Bang',
+        shortName: 'Mobile Legends',
+        publisher: 'Moonton',
+        currency: 'Diamonds',
+        category: 'mobile',
+        badge: 'POPULAR',
+        badgeColor: 'bg-neon-cyan text-navy-950',
+        gradient: 'from-blue-600 via-indigo-700 to-purple-800',
+        icon: 'fa-gem',
+        inputType: 'dual', // User ID + Zone ID
+        idLabel: 'User ID',
+        idPlaceholder: 'e.g. 123456789',
+        zoneLabel: 'Zone ID',
+        zonePlaceholder: 'e.g. 2541',
+        hint: 'Tap your avatar in MLBB lobby to find your User ID and 4-digit Zone ID.',
+        mockNames: ['Sovann_ProKH', 'Kira_Assassin', 'VuthyMLBB', 'Nita_MageQueen', 'SethGamingKH'],
+        packages: [
+          { id: 'ml-1', amount: '86 Diamonds', bonus: '+8 Bonus', price: 1.49, tag: '' },
+          { id: 'ml-w', amount: 'Weekly Diamond Pass', bonus: '220 Total', price: 1.49, tag: 'BEST VALUE' },
+          { id: 'ml-2', amount: '172 Diamonds', bonus: '+16 Bonus', price: 2.99, tag: '' },
+          { id: 'ml-3', amount: '257 Diamonds', bonus: '+23 Bonus', price: 4.99, tag: '' },
+          { id: 'ml-4', amount: '706 Diamonds', bonus: '+81 Bonus', price: 9.99, tag: 'HOT' },
+          { id: 'ml-5', amount: '2195 Diamonds', bonus: '+335 Bonus', price: 29.99, tag: '' },
+          { id: 'ml-6', amount: '3688 Diamonds', bonus: '+602 Bonus', price: 49.99, tag: '' },
+          { id: 'ml-7', amount: '9288 Diamonds', bonus: '+1600 Bonus', price: 99.99, tag: 'WHALE' }
+        ]
+      },
+      {
+        id: 'freefire',
+        name: 'Free Fire',
+        shortName: 'Free Fire',
+        publisher: 'Garena',
+        currency: 'Diamonds',
+        category: 'mobile',
+        badge: 'INSTANT',
+        badgeColor: 'bg-rose-500 text-white',
+        gradient: 'from-rose-600 via-red-600 to-orange-600',
+        icon: 'fa-fire-flame-curved',
+        inputType: 'single',
+        idLabel: 'Player UID',
+        idPlaceholder: 'e.g. 2849104821',
+        hint: 'Open Free Fire profile in the top-left corner and copy your numeric Player UID.',
+        mockNames: ['BooyahKing_KH', 'DaraHeadshot', 'FF_SniperPro', 'Sokha_Survivor'],
+        packages: [
+          { id: 'ff-1', amount: '100 Diamonds', bonus: '+10 Bonus', price: 0.99, tag: '' },
+          { id: 'ff-m', amount: 'Weekly Membership', bonus: '450 Total', price: 1.99, tag: 'POPULAR' },
+          { id: 'ff-2', amount: '520 Diamonds', bonus: '+52 Bonus', price: 4.99, tag: '' },
+          { id: 'ff-3', amount: '1060 Diamonds', bonus: '+106 Bonus', price: 9.99, tag: 'HOT' },
+          { id: 'ff-4', amount: '2180 Diamonds', bonus: '+218 Bonus', price: 19.99, tag: '' },
+          { id: 'ff-5', amount: '5600 Diamonds', bonus: '+560 Bonus', price: 49.99, tag: '' }
+        ]
+      },
+      {
+        id: 'pubg',
+        name: 'PUBG Mobile',
+        shortName: 'PUBG Mobile',
+        publisher: 'Level Infinite',
+        currency: 'Unknown Cash (UC)',
+        category: 'mobile',
+        badge: 'BONUS UC',
+        badgeColor: 'bg-amber-400 text-navy-950',
+        gradient: 'from-amber-500 via-orange-600 to-yellow-700',
+        icon: 'fa-parachute-box',
+        inputType: 'single',
+        idLabel: 'Character ID',
+        idPlaceholder: 'e.g. 5148291044',
+        hint: 'Click your profile avatar in the top-left corner to copy your 10-digit Character ID.',
+        mockNames: ['PochinkiBoss', 'M416_GlacierKH', 'ChickenDinner99', 'Rithy_PUBGM'],
+        packages: [
+          { id: 'pg-1', amount: '60 UC', bonus: '', price: 0.99, tag: '' },
+          { id: 'pg-2', amount: '325 UC', bonus: '+25 Bonus', price: 4.99, tag: '' },
+          { id: 'pg-3', amount: '660 UC', bonus: '+60 Bonus', price: 9.99, tag: 'ROYAL PASS' },
+          { id: 'pg-4', amount: '1800 UC', bonus: '+300 Bonus', price: 24.99, tag: '' },
+          { id: 'pg-5', amount: '3850 UC', bonus: '+850 Bonus', price: 49.99, tag: 'HOT' },
+          { id: 'pg-6', amount: '8100 UC', bonus: '+2100 Bonus', price: 99.99, tag: '' }
+        ]
+      },
+      {
+        id: 'genshin',
+        name: 'Genshin Impact',
+        shortName: 'Genshin Impact',
+        publisher: 'HoYoverse',
+        currency: 'Genesis Crystals',
+        category: 'pc',
+        badge: '2X BONUS',
+        badgeColor: 'bg-neon-purple text-white',
+        gradient: 'from-indigo-500 via-purple-600 to-pink-600',
+        icon: 'fa-wand-sparkles',
+        inputType: 'server',
+        idLabel: 'UID',
+        idPlaceholder: 'e.g. 819204912',
+        serverOptions: ['Asia', 'America', 'Europe', 'TW, HK, MO'],
+        hint: 'Your 9-digit UID is displayed permanently at the bottom-right of your screen.',
+        mockNames: ['Traveler_Lumine', 'RaidenShogunKH', 'Aether_Teyvat', 'ZhongliShield'],
+        packages: [
+          { id: 'gi-w', amount: 'Blessing of Welkin Moon', bonus: '3000 Primogems', price: 4.99, tag: 'MUST BUY' },
+          { id: 'gi-1', amount: '60 Genesis Crystals', bonus: '', price: 0.99, tag: '' },
+          { id: 'gi-2', amount: '300 Genesis Crystals', bonus: '+30 Bonus', price: 4.99, tag: '' },
+          { id: 'gi-3', amount: '980 Genesis Crystals', bonus: '+110 Bonus', price: 14.99, tag: '' },
+          { id: 'gi-4', amount: '3280 Genesis Crystals', bonus: '+600 Bonus', price: 49.99, tag: '' },
+          { id: 'gi-5', amount: '6480 Genesis Crystals', bonus: '+1600 Bonus', price: 99.99, tag: 'MAX' }
+        ]
+      },
+      {
+        id: 'valorant',
+        name: 'Valorant',
+        shortName: 'Valorant',
+        publisher: 'Riot Games',
+        currency: 'Valorant Points (VP)',
+        category: 'pc',
+        badge: 'RIOT DIRECT',
+        badgeColor: 'bg-red-500 text-white',
+        gradient: 'from-red-600 via-rose-700 to-slate-900',
+        icon: 'fa-crosshairs',
+        inputType: 'single',
+        idLabel: 'Riot ID (Name#Tag)',
+        idPlaceholder: 'e.g. SethGamer#KH1',
+        hint: 'Enter your full Riot ID including the hashtag (e.g., PlayerName#SEA).',
+        mockNames: ['JettDash#SEA', 'OneTapVandal#KH', 'OmenShadow#888', 'ReynaMain#PRO'],
+        packages: [
+          { id: 'vl-1', amount: '475 VP', bonus: '', price: 4.99, tag: '' },
+          { id: 'vl-2', amount: '1000 VP', bonus: '+50 Bonus', price: 9.99, tag: 'BATTLEPASS' },
+          { id: 'vl-3', amount: '2050 VP', bonus: '+150 Bonus', price: 19.99, tag: 'POPULAR' },
+          { id: 'vl-4', amount: '3650 VP', bonus: '+350 Bonus', price: 34.99, tag: '' },
+          { id: 'vl-5', amount: '5350 VP', bonus: '+600 Bonus', price: 49.99, tag: '' },
+          { id: 'vl-6', amount: '11000 VP', bonus: '+1500 Bonus', price: 99.99, tag: 'BUNDLE' }
+        ]
+      },
+      {
+        id: 'hok',
+        name: 'Honor of Kings',
+        shortName: 'Honor of Kings',
+        publisher: 'Level Infinite',
+        currency: 'Tokens',
+        category: 'mobile',
+        badge: 'NEW',
+        badgeColor: 'bg-emerald-400 text-navy-950',
+        gradient: 'from-amber-600 via-yellow-600 to-red-700',
+        icon: 'fa-crown',
+        inputType: 'single',
+        idLabel: 'Player UID',
+        idPlaceholder: 'e.g. 748291049281',
+        hint: 'Open your profile page -> Settings -> View UID to copy your numeric ID.',
+        mockNames: ['Lam_JunglerKH', 'AngelaMid_Pro', 'HouYi_Marksman', 'KingOfGlory99'],
+        packages: [
+          { id: 'hk-1', amount: '80 Tokens', bonus: '+8 Bonus', price: 0.99, tag: '' },
+          { id: 'hk-w', amount: 'Weekly Card Plus', bonus: '380 Tokens', price: 2.99, tag: 'VALUE' },
+          { id: 'hk-2', amount: '400 Tokens', bonus: '+40 Bonus', price: 4.99, tag: '' },
+          { id: 'hk-3', amount: '800 Tokens', bonus: '+95 Bonus', price: 9.99, tag: 'HOT' },
+          { id: 'hk-4', amount: '4000 Tokens', bonus: '+600 Bonus', price: 49.99, tag: '' },
+          { id: 'hk-5', amount: '8000 Tokens', bonus: '+1360 Bonus', price: 99.99, tag: '' }
+        ]
+      },
+      {
+        id: 'roblox',
+        name: 'Roblox',
+        shortName: 'Roblox',
+        publisher: 'Roblox Corp',
+        currency: 'Robux (Digital Code)',
+        category: 'pc',
+        badge: 'VOUCHER',
+        badgeColor: 'bg-sky-400 text-navy-950',
+        gradient: 'from-slate-600 via-zinc-700 to-neutral-800',
+        icon: 'fa-cube',
+        inputType: 'single',
+        idLabel: 'Roblox Username',
+        idPlaceholder: 'e.g. SethBuilder99',
+        hint: 'Enter your Roblox Username (not Display Name). Instant digital voucher & direct credit.',
+        mockNames: ['BloxFruitsKing', 'Builderman_KH', 'AdoptMeStar', 'ObbyMaster2026'],
+        packages: [
+          { id: 'rb-1', amount: '400 Robux', bonus: '', price: 4.99, tag: '' },
+          { id: 'rb-2', amount: '800 Robux', bonus: '', price: 9.99, tag: 'POPULAR' },
+          { id: 'rb-3', amount: '1700 Robux', bonus: '+100 Bonus', price: 19.99, tag: '' },
+          { id: 'rb-4', amount: '4500 Robux', bonus: '+450 Bonus', price: 49.99, tag: 'HOT' },
+          { id: 'rb-5', amount: '10000 Robux', bonus: '+1200 Bonus', price: 99.99, tag: '' }
+        ]
+      },
+      {
+        id: 'codm',
+        name: 'Call of Duty: Mobile',
+        shortName: 'COD: Mobile',
+        publisher: 'Garena / Activision',
+        currency: 'COD Points (CP)',
+        category: 'mobile',
+        badge: 'FAST',
+        badgeColor: 'bg-lime-400 text-navy-950',
+        gradient: 'from-emerald-700 via-teal-800 to-slate-900',
+        icon: 'fa-shield-halved',
+        inputType: 'single',
+        idLabel: 'Player OpenID / UID',
+        idPlaceholder: 'e.g. 6742918402918472',
+        hint: 'Go to Settings -> Legal & Privacy to copy your PlayerID / OpenID.',
+        mockNames: ['Ghost_TaskForce', 'Price_CaptainKH', 'SniperDLQ33', 'NuketownLegend'],
+        packages: [
+          { id: 'cd-1', amount: '80 CP', bonus: '', price: 0.99, tag: '' },
+          { id: 'cd-2', amount: '420 CP', bonus: '+20 Bonus', price: 4.99, tag: '' },
+          { id: 'cd-3', amount: '880 CP', bonus: '+80 Bonus', price: 9.99, tag: 'BATTLEPASS' },
+          { id: 'cd-4', amount: '2400 CP', bonus: '+400 Bonus', price: 24.99, tag: '' },
+          { id: 'cd-5', amount: '5000 CP', bonus: '+1000 Bonus', price: 49.99, tag: 'MYTHIC DRAW' },
+          { id: 'cd-6', amount: '10800 CP', bonus: '+2800 Bonus', price: 99.99, tag: '' }
+        ]
+      }
+    ];
+
+    const PAYMENT_METHODS = [
+      {
+        id: 'aba-khqr',
+        name: 'ABA KHQR',
+        subtitle: 'Scan with ABA Mobile or any KHQR bank',
+        badge: 'INSTANT • 0% FEE',
+        icon: 'fa-qrcode',
+        color: 'text-sky-400',
+        bg: 'bg-sky-500/15'
+      },
+      {
+        id: 'bakong',
+        name: 'Bakong KHQR',
+        subtitle: 'NBC Bakong, ACLEDA, Canadia & all banks',
+        badge: 'POPULAR IN KH',
+        icon: 'fa-building-columns',
+        color: 'text-red-400',
+        bg: 'bg-red-500/15'
+      },
+      {
+        id: 'wing',
+        name: 'Wing Bank',
+        subtitle: 'Wing Money App & Express Pay',
+        badge: 'FAST',
+        icon: 'fa-wallet',
+        color: 'text-lime-400',
+        bg: 'bg-lime-500/15'
+      },
+      {
+        id: 'truemoney',
+        name: 'TrueMoney Wallet',
+        subtitle: 'Pay via TrueMoney e-Wallet',
+        badge: 'E-WALLET',
+        icon: 'fa-mobile-screen-button',
+        color: 'text-orange-400',
+        bg: 'bg-orange-500/15'
+      },
+      {
+        id: 'card',
+        name: 'Visa / Mastercard',
+        subtitle: 'International Credit & Debit Cards',
+        badge: 'GLOBAL',
+        icon: 'fa-credit-card',
+        color: 'text-neon-purple',
+        bg: 'bg-neon-purple/15'
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let state = {
+      selectedCategory: 'all',
+      searchQuery: '',
+      selectedGame: null,
+      playerId: '',
+      zoneOrServer: '',
+      verifiedNickname: null,
+      selectedPackage: null,
+      selectedPayment: PAYMENT_METHODS[0], // Default to ABA KHQR
+      pendingOrder: null,
+      orders: [
+        // Pre-populated sample order so "Check Order" looks rich immediately
+        {
+          orderId: '#ST-791042',
+          gameName: 'Mobile Legends: Bang Bang',
+          playerDisplay: '84920194 (2541) • Sovann_ProKH',
+          packageName: 'Weekly Diamond Pass',
+          paymentMethod: 'ABA KHQR',
+          total: 1.49,
+          status: 'Completed',
+          timestamp: 'Today, 12:40 PM'
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 3. INITIALIZATION & RENDERING GAMES GRID
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderGamesGrid();
+      updateOrderBadges();
+    });
+
+    function renderGamesGrid() {
+      const grid = document.getElementById('games-grid');
+      const emptyState = document.getElementById('no-games-found');
+      
+      const filtered = GAMES_DATA.filter(game => {
+        const matchesCat = state.selectedCategory === 'all' || game.category === state.selectedCategory;
+        const q = state.searchQuery.toLowerCase().trim();
+        const matchesQuery = !q || 
+          game.name.toLowerCase().includes(q) || 
+          game.currency.toLowerCase().includes(q) ||
+          game.publisher.toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(game => `
+        <div 
+          onclick="selectGameById('${game.id}')"
+          class="group cursor-pointer relative rounded-2xl bg-navy-900 border border-slate-800/90 hover:border-neon-cyan/70 overflow-hidden transition-all duration-300 hover:-translate-y-1.5 hover:shadow-neon-cyan flex flex-col"
+        >
+          <!-- Top Visual Banner -->
+          <div class="relative h-32 sm:h-36 bg-gradient-to-br ${game.gradient} p-4 flex flex-col justify-between overflow-hidden">
+            <!-- Subtle decorative grid pattern -->
+            <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:12px_12px]"></div>
+            
+            <div class="relative z-10 flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold tracking-wider uppercase ${game.badgeColor} shadow">
+                ${game.badge}
+              </span>
+              <span class="w-7 h-7 rounded-lg bg-black/30 backdrop-blur-sm text-white/90 flex items-center justify-center text-xs">
+                <i class="fa-solid fa-bolt text-neon-cyan"></i>
+              </span>
+            </div>
+
+            <!-- Center Game Icon Emblem -->
+            <div class="relative z-10 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-navy-950/75 backdrop-blur-md border border-white/20 flex items-center justify-center text-white text-xl sm:text-2xl shadow-xl group-hover:scale-110 transition-transform duration-300">
+              <i class="fa-solid ${game.icon}"></i>
+            </div>
+          </div>
+
+          <!-- Card Body -->
+          <div class="p-4 flex-1 flex flex-col justify-between bg-navy-900">
+            <div>
+              <span class="text-[11px] font-medium text-slate-400">${game.publisher}</span>
+              <h3 class="font-bold text-white text-sm sm:text-base leading-snug mt-0.5 group-hover:text-neon-cyan transition-colors line-clamp-1">
+                ${game.name}
+              </h3>
+            </div>
+            <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between">
+              <span class="text-xs text-slate-400 truncate pr-2">${game.currency}</span>
+              <span class="text-xs font-bold text-neon-cyan group-hover:translate-x-0.5 transition-transform shrink-0">
+                Top Up <i class="fa-solid fa-chevron-right text-[10px] ml-0.5"></i>
+              </span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setCategoryFilter(category, btnElement) {
+      state.selectedCategory = category;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.classList.remove('bg-neon-cyan', 'text-navy-950');
+        btn.classList.add('bg-navy-800', 'text-slate-300', 'border', 'border-slate-700/70');
+      });
+      btnElement.classList.remove('bg-navy-800', 'text-slate-300', 'border', 'border-slate-700/70');
+      btnElement.classList.add('bg-neon-cyan', 'text-navy-950');
+      renderGamesGrid();
+    }
+
+    function filterGames(query) {
+      state.searchQuery = query;
+      renderGamesGrid();
+    }
+
+    function clearSearch() {
+      state.searchQuery = '';
+      document.getElementById('game-search-input').value = '';
+      renderGamesGrid();
+    }
+
+    // =========================================================================
+    // 4. INTERACTIVE TOP-UP WORKSPACE FLOW
+    // =========================================================================
+    function selectGameById(gameId) {
+      const game = GAMES_DATA.find(g => g.id === gameId);
+      if (!game) return;
+
+      state.selectedGame = game;
+      state.playerId = '';
+      state.zoneOrServer = game.inputType === 'server' ? game.serverOptions[0] : '';
+      state.verifiedNickname = null;
+      state.selectedPackage = game.packages[0]; // Auto-select first package for convenience
+      state.selectedPayment = PAYMENT_METHODS[0];
+
+      // Update Header Info
+      const iconContainer = document.getElementById('selected-game-icon');
+      iconContainer.className = `w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br ${game.gradient} flex items-center justify-center text-2xl sm:text-3xl text-white shadow-lg shrink-0`;
+      iconContainer.innerHTML = `<i class="fa-solid ${game.icon}"></i>`;
+
+      document.getElementById('selected-game-publisher').textContent = game.publisher;
+      document.getElementById('selected-game-title').textContent = game.name;
+      document.getElementById('selected-game-currency').textContent = `Direct Top-Up • ${game.currency}`;
+      document.getElementById('player-input-hint').textContent = game.hint;
+
+      // Render Step 1: Dynamic Player Input Fields
+      renderPlayerInputs(game);
+
+      // Render Step 2: Packages
+      renderPackages(game);
+
+      // Render Step 3: Payment Methods
+      renderPaymentMethods();
+
+      // Update Step 4: Summary
+      updateOrderSummary();
+
+      // Show Workspace and Smooth Scroll
+      const workspace = document.getElementById('topup-workspace');
+      workspace.classList.remove('hidden');
+      workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function closeTopupWorkspace() {
+      document.getElementById('topup-workspace').classList.add('hidden');
+      document.getElementById('games-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetToHome(e) {
+      if (e) e.preventDefault();
+      document.getElementById('topup-workspace').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderPlayerInputs(game) {
+      const container = document.getElementById('player-fields-container');
+      const verifiedBanner = document.getElementById('verified-player-banner');
+      verifiedBanner.classList.add('hidden');
+
+      if (game.inputType === 'dual') {
+        container.innerHTML = `
+          <div class="sm:col-span-7">
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">${game.idLabel} <span class="text-rose-400">*</span></label>
+            <input 
+              type="text" 
+              id="input-player-id" 
+              oninput="handlePlayerInputChange()"
+              placeholder="${game.idPlaceholder}" 
+              class="w-full bg-navy-950 border border-slate-700 focus:border-neon-cyan rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition-all font-mono"
+            />
+          </div>
+          <div class="sm:col-span-5">
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">${game.zoneLabel} <span class="text-rose-400">*</span></label>
+            <input 
+              type="text" 
+              id="input-zone-id" 
+              oninput="handlePlayerInputChange()"
+              placeholder="${game.zonePlaceholder}" 
+              class="w-full bg-navy-950 border border-slate-700 focus:border-neon-cyan rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition-all font-mono"
+            />
+          </div>
+        `;
+      } else if (game.inputType === 'server') {
+        const optionsHtml = game.serverOptions.map(srv => `<option value="${srv}">${srv}</option>`).join('');
+        container.innerHTML = `
+          <div class="sm:col-span-7">
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">${game.idLabel} <span class="text-rose-400">*</span></label>
+            <input 
+              type="text" 
+              id="input-player-id" 
+              oninput="handlePlayerInputChange()"
+              placeholder="${game.idPlaceholder}" 
+              class="w-full bg-navy-950 border border-slate-700 focus:border-neon-cyan rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition-all font-mono"
+            />
+          </div>
+          <div class="sm:col-span-5">
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Server <span class="text-rose-400">*</span></label>
+            <select 
+              id="input-server-select" 
+              onchange="handlePlayerInputChange()"
+              class="w-full bg-navy-950 border border-slate-700 focus:border-neon-cyan rounded-xl px-4 py-3 text-sm text-white outline-none transition-all"
+            >
+              ${optionsHtml}
+            </select>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="sm:col-span-12">
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">${game.idLabel} <span class="text-rose-400">*</span></label>
+            <input 
+              type="text" 
+              id="input-player-id" 
+              oninput="handlePlayerInputChange()"
+              placeholder="${game.idPlaceholder}" 
+              class="w-full bg-navy-950 border border-slate-700 focus:border-neon-cyan rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition-all font-mono"
+            />
+          </div>
+        `;
+      }
+    }
+
+    function handlePlayerInputChange() {
+      const game = state.selectedGame;
+      if (!game) return;
+
+      const idEl = document.getElementById('input-player-id');
+      state.playerId = idEl ? idEl.value.trim() : '';
+
+      if (game.inputType === 'dual') {
+        const zoneEl = document.getElementById('input-zone-id');
+        state.zoneOrServer = zoneEl ? zoneEl.value.trim() : '';
+      } else if (game.inputType === 'server') {
+        const srvEl = document.getElementById('input-server-select');
+        state.zoneOrServer = srvEl ? srvEl.value : '';
+      }
+
+      // Reset verification status when ID changes
+      state.verifiedNickname = null;
+      document.getElementById('verified-player-banner').classList.add('hidden');
+      updateOrderSummary();
+    }
+
+    function verifyPlayerId() {
+      const game = state.selectedGame;
+      if (!game) return;
+
+      if (!state.playerId || state.playerId.length < 3) {
+        showToast(`Please enter a valid ${game.idLabel} first.`, 'error');
+        return;
+      }
+      if (game.inputType === 'dual' && !state.zoneOrServer) {
+        showToast(`Please enter your ${game.zoneLabel}.`, 'error');
+        return;
+      }
+
+      const btn = document.getElementById('verify-btn');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Checking ID...`;
+
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+
+        // Deterministic mock nickname based on entered ID
+        const hash = state.playerId.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+        const mockName = game.mockNames[hash % game.mockNames.length];
+        state.verifiedNickname = mockName;
+
+        document.getElementById('verified-nickname').textContent = mockName;
+        document.getElementById('verified-player-banner').classList.remove('hidden');
+        showToast(`Player verified: ${mockName}`, 'success');
+        updateOrderSummary();
+      }, 450);
+    }
+
+    function renderPackages(game) {
+      const grid = document.getElementById('packages-grid');
+      grid.innerHTML = game.packages.map(pkg => {
+        const isSelected = state.selectedPackage && state.selectedPackage.id === pkg.id;
+        return `
+          <div 
+            onclick="selectPackage('${pkg.id}')"
+            class="cursor-pointer relative rounded-xl p-3.5 sm:p-4 border transition-all flex flex-col justify-between ${
+              isSelected 
+                ? 'bg-neon-cyan/10 border-neon-cyan shadow-neon-cyan' 
+                : 'bg-navy-950/90 border-slate-800 hover:border-slate-600'
+            }"
+          >
+            ${pkg.tag ? `
+              <span class="absolute -top-2.5 right-2.5 px-2 py-0.5 rounded-md text-[9px] font-extrabold tracking-wider uppercase ${
+                isSelected ? 'bg-neon-cyan text-navy-950' : 'bg-neon-purple text-white'
+              }">
+                ${pkg.tag}
+              </span>
+            ` : ''}
+
+            <div class="flex items-start gap-2.5 mb-3">
+              <div class="w-8 h-8 rounded-lg ${isSelected ? 'bg-neon-cyan/20 text-neon-cyan' : 'bg-navy-800 text-slate-300'} flex items-center justify-center text-sm shrink-0 mt-0.5">
+                <i class="fa-solid ${game.icon}"></i>
+              </div>
+              <div>
+                <div class="font-bold text-xs sm:text-sm text-white leading-tight">${pkg.amount}</div>
+                ${pkg.bonus ? `<div class="text-[11px] font-semibold text-emerald-400 mt-0.5">${pkg.bonus}</div>` : ''}
+              </div>
+            </div>
+
+            <div class="pt-2.5 border-t border-slate-800/80 flex items-center justify-between">
+              <span class="text-[11px] text-slate-400">Price</span>
+              <span class="font-display font-bold text-base sm:text-lg ${isSelected ? 'text-neon-cyan' : 'text-white'}">
+                $${pkg.price.toFixed(2)}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectPackage(pkgId) {
+      if (!state.selectedGame) return;
+      state.selectedPackage = state.selectedGame.packages.find(p => p.id === pkgId);
+      renderPackages(state.selectedGame);
+      updateOrderSummary();
+    }
+
+    function renderPaymentMethods() {
+      const grid = document.getElementById('payment-methods-grid');
+      grid.innerHTML = PAYMENT_METHODS.map(pm => {
+        const isSelected = state.selectedPayment && state.selectedPayment.id === pm.id;
+        return `
+          <div 
+            onclick="selectPaymentMethod('${pm.id}')"
+            class="cursor-pointer rounded-xl p-3.5 border transition-all flex items-center justify-between gap-3 ${
+              isSelected 
+                ? 'bg-neon-purple/10 border-neon-purple shadow-neon-purple' 
+                : 'bg-navy-950/90 border-slate-800 hover:border-slate-600'
+            }"
+          >
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl ${pm.bg} ${pm.color} flex items-center justify-center text-lg shrink-0">
+                <i class="fa-solid ${pm.icon}"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-sm text-white">${pm.name}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-800 text-slate-300">${pm.badge}</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5">${pm.subtitle}</p>
+              </div>
+            </div>
+
+            <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
+              isSelected ? 'border-neon-purple' : 'border-slate-600'
+            }">
+              ${isSelected ? '<div class="w-2.5 h-2.5 rounded-full bg-neon-purple"></div>' : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectPaymentMethod(pmId) {
+      state.selectedPayment = PAYMENT_METHODS.find(p => p.id === pmId);
+      renderPaymentMethods();
+      updateOrderSummary();
+    }
+
+    function formatPlayerDisplay() {
+      if (!state.selectedGame || !state.playerId) return 'Not entered';
+      let base = state.playerId;
+      if (state.selectedGame.inputType === 'dual' && state.zoneOrServer) {
+        base += ` (${state.zoneOrServer})`;
+      } else if (state.selectedGame.inputType === 'server' && state.zoneOrServer) {
+        base += ` [${state.zoneOrServer}]`;
+      }
+      if (state.verifiedNickname) {
+        base += ` • ${state.verifiedNickname}`;
+      }
+      return base;
+    }
+
+    function updateOrderSummary() {
+      document.getElementById('summary-game').textContent = state.selectedGame ? state.selectedGame.shortName : '—';
+      document.getElementById('summary-player').textContent = formatPlayerDisplay();
+      document.getElementById('summary-package').textContent = state.selectedPackage ? state.selectedPackage.amount : 'Select a package';
+      document.getElementById('summary-payment').textContent = state.selectedPayment ? state.selectedPayment.name : 'Select payment';
+      document.getElementById('summary-total').textContent = state.selectedPackage ? `$${state.selectedPackage.price.toFixed(2)}` : '$0.00';
+    }
+
+    // =========================================================================
+    // 5. CHECKOUT CONFIRMATION & ORDER RECEIPT
+    // =========================================================================
+    function initiateCheckout() {
+      const game = state.selectedGame;
+      if (!game) return;
+
+      if (!state.playerId || state.playerId.length < 3) {
+        showToast(`Please enter your ${game.idLabel} in Step 1.`, 'error');
+        document.getElementById('input-player-id')?.focus();
+        return;
+      }
+
+      if (game.inputType === 'dual' && !state.zoneOrServer) {
+        showToast(`Please enter your ${game.zoneLabel} in Step 1.`, 'error');
+        document.getElementById('input-zone-id')?.focus();
+        return;
+      }
+
+      if (!state.selectedPackage) {
+        showToast('Please select a top-up package in Step 2.', 'error');
+        return;
+      }
+
+      if (!state.selectedPayment) {
+        showToast('Please select a payment method in Step 3.', 'error');
+        return;
+      }
+
+      // Generate realistic Order ID
+      const randomDigits = Math.floor(100000 + Math.random() * 900000);
+      const orderId = `#ST-${randomDigits}`;
+
+      state.pendingOrder = {
+        orderId,
+        gameName: game.name,
+        playerDisplay: formatPlayerDisplay(),
+        packageName: state.selectedPackage.amount + (state.selectedPackage.bonus ? ` (${state.selectedPackage.bonus})` : ''),
+        paymentMethod: state.selectedPayment.name,
+        total: state.selectedPackage.price,
+        status: 'Completed',
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+
+      // Populate QR Payment Step
+      document.getElementById('modal-order-id').textContent = orderId;
+      document.getElementById('modal-qr-amount').textContent = `$${state.pendingOrder.total.toFixed(2)}`;
+      document.getElementById('modal-payment-name').textContent = state.pendingOrder.paymentMethod;
+
+      document.getElementById('modal-payment-step').classList.remove('hidden');
+      document.getElementById('modal-receipt-step').classList.add('hidden');
+      document.getElementById('checkout-modal').classList.remove('hidden');
+    }
+
+    function confirmSimulatedPayment() {
+      if (!state.pendingOrder) return;
+
+      const btn = document.getElementById('confirm-pay-btn');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Verifying Payment...`;
+
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+
+        // Save order to session history
+        state.orders.unshift(state.pendingOrder);
+        updateOrderBadges();
+
+        // Populate Receipt View
+        document.getElementById('receipt-order-id').textContent = state.pendingOrder.orderId;
+        document.getElementById('receipt-game').textContent = state.pendingOrder.gameName;
+        document.getElementById('receipt-player').textContent = state.pendingOrder.playerDisplay;
+        document.getElementById('receipt-package').textContent = state.pendingOrder.packageName;
+        document.getElementById('receipt-method').textContent = state.pendingOrder.paymentMethod;
+        document.getElementById('receipt-total').textContent = `$${state.pendingOrder.total.toFixed(2)}`;
+
+        document.getElementById('modal-payment-step').classList.add('hidden');
+        document.getElementById('modal-receipt-step').classList.remove('hidden');
+
+        showToast(`Top-Up Successful! Order ${state.pendingOrder.orderId} delivered.`, 'success');
+      }, 650);
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+    }
+
+    function copyReceiptOrderId() {
+      const orderIdText = document.getElementById('receipt-order-id').textContent;
+      const tempInput = document.createElement('input');
+      tempInput.value = orderIdText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast(`Copied ${orderIdText} to clipboard!`, 'info');
+    }
+
+    // =========================================================================
+    // 6. ORDER HISTORY MODAL & TOAST NOTIFICATIONS
+    // =========================================================================
+    function updateOrderBadges() {
+      const count = state.orders.length;
+      const navBadge = document.getElementById('nav-order-badge');
+      const mobileBadge = document.getElementById('mobile-order-badge');
+
+      if (count > 0) {
+        navBadge.textContent = count;
+        navBadge.classList.remove('hidden');
+        mobileBadge.textContent = count;
+        mobileBadge.classList.remove('hidden');
+      }
+    }
+
+    function openOrderHistoryModal() {
+      document.getElementById('order-lookup-input').value = '';
+      renderOrderHistory('');
+      document.getElementById('history-modal').classList.remove('hidden');
+    }
+
+    function closeOrderHistoryModal() {
+      document.getElementById('history-modal').classList.add('hidden');
+    }
+
+    function renderOrderHistory(filterQuery) {
+      const container = document.getElementById('order-history-list');
+      const q = filterQuery.toLowerCase().trim();
+
+      const filteredOrders = state.orders.filter(o => 
+        !q || 
+        o.orderId.toLowerCase().includes(q) || 
+        o.gameName.toLowerCase().includes(q) ||
+        o.playerDisplay.toLowerCase().includes(q)
+      );
+
+      if (filteredOrders.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 bg-navy-950/60 rounded-2xl border border-slate-800">
+            <i class="fa-solid fa-box-open text-3xl text-slate-600 mb-2"></i>
+            <p class="text-sm text-slate-400">No orders found matching your filter.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filteredOrders.map(order => `
+        <div class="p-4 rounded-2xl bg-navy-950 border border-slate-800 hover:border-slate-700 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="font-mono font-bold text-xs text-neon-cyan">${order.orderId}</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">
+                <i class="fa-solid fa-check mr-0.5"></i> ${order.status}
+              </span>
+              <span class="text-[11px] text-slate-500">• ${order.timestamp}</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">${order.gameName} — <span class="text-neon-purple">${order.packageName}</span></h4>
+            <p class="text-xs text-slate-400 font-mono">ID: ${order.playerDisplay}</p>
+          </div>
+
+          <div class="sm:text-right flex sm:flex-col items-center sm:items-end justify-between border-t sm:border-t-0 border-slate-800 pt-2 sm:pt-0">
+            <span class="font-display font-bold text-lg text-white">$${order.total.toFixed(2)}</span>
+            <span class="text-[11px] text-slate-400">${order.paymentMethod}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      const styles = {
+        success: 'bg-navy-900 border-emerald-500/60 text-emerald-300',
+        error: 'bg-navy-900 border-rose-500/60 text-rose-300',
+        info: 'bg-navy-900 border-neon-cyan/60 text-cyan-200'
+      };
+
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        error: 'fa-circle-exclamation text-rose-400',
+        info: 'fa-bolt text-neon-cyan'
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl border shadow-2xl backdrop-blur-xl text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i>
+        <span class="flex-1">${message}</span>
+      `;
+
+      container.appendChild(toast);
+
+      // Trigger entrance animation
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      // Auto-remove after 3.5 seconds
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+  </script>
+</body>
+</html>
